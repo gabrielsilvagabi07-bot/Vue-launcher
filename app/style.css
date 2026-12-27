@@ -468,3 +468,96 @@ input::placeholder {
     max-height: 18vh;
   }
 }
+
+/* The tray is optional in both tile styles. */
+.bare #dock {
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+#track {
+  transition: transform 0.19s ease-out;
+}
+.tile {
+  transition:
+    transform 0.16s ease-out,
+    opacity 0.13s;
+  background: linear-gradient(165deg, #ffffff18, transparent), #16152699;
+  border-color: #ffffff18;
+}
+.tile:focus {
+  transform: scale(1.055);
+  box-shadow:
+    0 0 0 0.15vw #ffffffe0,
+    0 0.35vw 1vw #10082066;
+}
+.colorful .tile {
+  background: var(--brand);
+  border-color: #ffffff24;
+}
+.colorful .tile:focus {
+  box-shadow:
+    0 0 0 0.2vw white,
+    0 0 1.15vw var(--brand);
+}
+.tile .symbol {
+  width: 23%;
+  height: 45%;
+  margin-right: 5%;
+  flex-shrink: 0;
+}
+.tile span {
+  font-size: 1.13vw;
+  max-width: 64%;
+  text-align: left;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.tile .native {
+  height: 78%;
+  width: 87%;
+  border-radius: 0.75vw;
+}
+#list .appRow {
+  justify-content: flex-start;
+}
+#list .appRow img {
+  object-fit: contain;
+  width: 3.2vw;
+  height: 2.3vw;
+}
+#list .appRow span {
+  margin-left: auto;
+  padding-left: 0.5vw;
+}
+.fast .glass,
+.fast #tools button {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.fast #dock {
+  background: linear-gradient(
+    155deg,
+    rgba(89, 83, 113, calc(0.49 + var(--opacity))),
+    #151527d9
+  );
+}
+.fast.bare #dock {
+  background: none;
+}
+.fast #track {
+  transition-duration: 0.14s;
+}
+.fast .tile {
+  transition: transform 0.12s ease-out;
+}
+.fast aside.glass {
+  background: #211d30;
+}
+.fast #sky i:nth-child(n + 5) {
+  display: none;
+}

@@ -1,3 +1,6 @@
+import { scan, cached } from "./discovery";
+import { renderArt } from "./art";
+import { pairWithTv, tvPaired, forgetTv } from "./lib/ssap";
 import { BASE_CATALOG } from "./catalog";
 import { lunaCall, isWebOS } from "./lib/luna";
 import { exec } from "./lib/apps";
@@ -17,6 +20,9 @@ const $ = (id) => document.getElementById(id),
 const pref = Object.assign(
   {
     size: 6,
+    style: "glass",
+    bar: true,
+    fast: true,
     wall: 0,
     motion: true,
     blur: 25,
@@ -62,7 +68,6 @@ function focus(el) {
   if (!el) return;
   if (el.parentNode === track) {
     el.focus({ preventScroll: true });
-    $("dock").scrollLeft = 0;
   } else el.focus();
 }
 function back() {
@@ -137,16 +142,6 @@ $("back").onclick = back;
 panel.onclick = (e) => {
   if (e.target === panel) closePanel();
 };
-const brands = {
-  YouTube: "youtube",
-  Netflix: "netflix",
-  "Prime Video": "prime",
-  "Disney+": "disney",
-  Spotify: "spotify",
-  "Apple TV": "apple",
-  Max: "max",
-  "HBO Max": "max",
-};
 const entries = ["TV ao vivo", "HDMI 1", "HDMI 2", "HDMI 3", "HDMI 4"].map(
   (title, i) => ({ title, id: "com.webos.app." + (i ? "hdmi" + i : "livetv") }),
 );
@@ -156,7 +151,7 @@ const catalog = BASE_CATALOG.concat([
   entries[0],
 ]);
 let apps = tv
-  ? []
+  ? cached()
   : [0, 1, 2, 3, 11, 4, 6, 8, 9, 12]
       .map((i) => catalog[i])
       .concat(
@@ -172,45 +167,77 @@ let pos = 0,
   shown = [],
   busy = false;
 const manager = "luna://com.webos.applicationManager/";
-async function discover() {
-  if (!tv) return;
-  let points = [];
-  try {
-    points = (await lunaCall(manager + "listLaunchPoints")).launchPoints || [];
-  } catch {}
-  if (!points.length && pref.brew)
-    try {
-      points =
-        JSON.parse(
-          await exec("luna-send -n 1 " + manager + "listLaunchPoints '{}'"),
-        ).launchPoints || [];
-    } catch {}
-  if (!points.length) {
-    const found = await Promise.all(
-      catalog.map(async (a) => {
-        try {
-          return (await lunaCall(manager + "getAppLoadStatus", { appId: a.id }))
-            .exist
-            ? a
-            : null;
-        } catch {
-          return null;
-        }
-      }),
-    );
-    points = found.filter(Boolean);
+
+let lastScan = 0,
+  scanning,
+  pairing = false,
+  pendingApps;
+function applyApps(items) {
+  if (!items.length || JSON.stringify(items) === JSON.stringify(apps)) return;
+  if (moving) {
+    pendingApps = items;
+    return;
   }
-  apps = points
-    .filter(
-      (a) =>
-        a.id && a.title && a.id !== "tv.vue.launcher" && a.visible !== false,
-    )
-    .map(
-      (a) => catalog.find((c) => c.id === a.id) || { title: a.title, id: a.id },
+  const current = shown[pos] && shown[pos].id;
+  apps = items;
+  draw(current);
+}
+async function discover(force = false) {
+  if (!tv) return;
+  if (scanning) return scanning;
+  if (!force && Date.now() - lastScan < 180000) return;
+  lastScan = Date.now();
+  scanning = scan(catalog, pref.brew)
+    .then((result) => {
+      applyApps(result.items);
+      if (!result.full && !tvPaired() && !pref.hint) {
+        pref.hint = true;
+        save();
+        toast("Faltam apps? Abra Aplicativos e escolha Conectar à TV.");
+      }
+      return result;
+    })
+    .then(
+      (result) => {
+        scanning = null;
+        return result;
+      },
+      () => {
+        scanning = null;
+        toast("Não foi possível atualizar a lista.");
+        return { items: apps };
+      },
     );
-  if (!apps.length)
-    toast("Lista indisponível. Adicione apps por ID em Aplicativos.");
-  if (!moving) draw();
+  return scanning;
+}
+async function sync(pair = false) {
+  if (pairing) return;
+  const v = version;
+  pairing = true;
+  try {
+    if (pair) {
+      toast("Confirme a solicitação de conexão da LG na TV.");
+      await pairWithTv();
+    }
+    toast("Buscando aplicativos instalados…");
+    if (scanning) await scanning;
+    const result = await discover(true);
+    if (version === v) library();
+    if ((pair || tvPaired()) && !result.paired)
+      toast("A TV não enviou a lista pareada. Tente reconectar.");
+    else
+      toast(
+        result.items.length
+          ? result.items.length + " aplicativos encontrados"
+          : "A TV não enviou aplicativos.",
+      );
+  } catch {
+    toast(
+      "Não foi possível conectar. Confira LG Connect Apps nas configurações da TV.",
+    );
+  } finally {
+    pairing = false;
+  }
 }
 function launch(a) {
   if (!tv) {
@@ -237,25 +264,36 @@ $("dock").onscroll = () => {
 function home() {
   focus(track.children[pos] || $("edit"));
 }
+let renderedStart = -1,
+  activeDot;
 function select(i) {
   pos = i;
   start = Math.max(0, Math.min(start, shown.length - pref.size));
   if (i < start) start = i;
   if (i >= start + pref.size) start = i - pref.size + 1;
-  Array.from(track.children).forEach((b, j) =>
-    b.classList.toggle("outside", j < start || j >= start + pref.size),
-  );
+  const dot = $("pages").children[Math.floor(i / pref.size)];
+  if (activeDot !== dot) {
+    if (activeDot) activeDot.className = "";
+    if (dot) dot.className = "current";
+    activeDot = dot;
+  }
+  if (renderedStart === start) return;
+  function showWindow(offset, hide) {
+    for (let j = offset; j < Math.min(offset + pref.size, shown.length); j++)
+      track.children[j].classList.toggle("outside", hide);
+  }
+  if (renderedStart >= 0) showWindow(renderedStart, true);
+  showWindow(start, false);
+  renderedStart = start;
   track.style.transform =
     "translateX(calc(" +
     (-start * 100) / pref.size +
     "% - " +
     (start * 1.08) / pref.size +
     "vw))";
-  Array.from($("pages").children).forEach(
-    (e, j) => (e.className = j === Math.floor(i / pref.size) ? "current" : ""),
-  );
 }
-function draw() {
+function draw(current) {
+  renderedStart = -1;
   document.body.classList.toggle("large", pref.size < 6);
   const active =
     track.contains(document.activeElement) ||
@@ -275,7 +313,7 @@ function draw() {
       else if (a.id) launch(a);
       else library();
     });
-    b.className = "tile";
+    b.className = "tile outside";
     b.style.width =
       "calc(" +
       100 / pref.size +
@@ -283,23 +321,28 @@ function draw() {
       (1.08 * (pref.size - 1)) / pref.size +
       "vw)";
     b.style.height = 49 / pref.size + "vw";
-    const mark = brands[a.title];
-    if (mark) {
-      b.innerHTML = icon(mark);
-      b.firstChild.className = mark;
-    }
-    b.onfocus = () => select(i);
+    renderArt(b, a);
+    b.onfocus = () => select(Array.prototype.indexOf.call(track.children, b));
     if (i % pref.size === 0)
       button($("pages"), "Página " + (i / pref.size + 1), () => {
         start = i;
-        focus(b);
+        focus(track.children[i]);
       }).textContent = "";
   });
+  if (current)
+    pos = Math.max(
+      0,
+      shown.findIndex((a) => a.id === current),
+    );
   select(Math.min(pos, shown.length - 1));
   if (active && panel.hidden) home();
 }
 function finish() {
   moving = false;
+  if (pendingApps) {
+    applyApps(pendingApps);
+    pendingApps = null;
+  }
   $("edit").innerHTML = icon("pencil-line") + "Organizar";
   save();
   home();
@@ -309,8 +352,11 @@ function swap(i) {
   const a = shown.splice(pos, 1)[0];
   shown.splice(i, 0, a);
   pref.order = shown.map((a) => a.id);
+  const target = track.children[i],
+    item = track.children[pos];
+  track.insertBefore(item, i > pos ? target.nextSibling : target);
   pos = i;
-  draw();
+  select(i);
   home();
 }
 $("edit").onclick = () => {
@@ -326,9 +372,19 @@ function library() {
     null,
     "Escolha um aplicativo para abrir ou alterar sua posição na tela inicial.",
   );
+  if (tv) {
+    if (!tvPaired())
+      row("Conectar à TV", () => sync(true), "Buscar instalados");
+    row("Atualizar aplicativos", () => sync(), String(apps.length));
+    if (tvPaired())
+      row("Esquecer conexão", () => {
+        forgetTv();
+        library();
+      });
+  }
   row("Adicionar por ID", addApp, "+");
-  all().forEach((a) =>
-    row(
+  all().forEach((a) => {
+    const el = row(
       a.title,
       () => {
         menu(a.title, library);
@@ -364,8 +420,10 @@ function library() {
           });
       },
       pref.hidden.includes(a.id) ? "Oculto" : "›",
-    ),
-  );
+    );
+    el.className = "appRow";
+    renderArt(el, a, true);
+  });
 }
 function addApp() {
   menu(
@@ -429,6 +487,9 @@ function walls() {
   wallpapers({ pref, menu, row, input, toast, save, closePanel, walls });
 }
 function appearance() {
+  document.body.classList.toggle("colorful", pref.style === "color");
+  document.body.classList.toggle("bare", !pref.bar);
+  document.body.classList.toggle("fast", pref.fast);
   const s = document.body.style;
   s.setProperty("--blur", pref.blur + "px");
   s.setProperty("--round", pref.round + "vw");
@@ -446,6 +507,11 @@ function settings() {
       const i =
         (choices.indexOf(pref[key]) + dir + choices.length) % choices.length;
       pref[key] = choices[i];
+      if (key === "blur" && pref.fast) {
+        pref.fast = false;
+        list.querySelector('[title="Modo leve"] span').textContent = "Não";
+        toast("Modo leve desligado para aplicar o desfoque.");
+      }
       b.lastChild.textContent = labels[i];
       save();
       appearance();
@@ -455,6 +521,14 @@ function settings() {
   }
   const toggle = (title, key, fn) =>
     option(title, key, [true, false], ["Sim", "Não"], fn);
+  option(
+    "Estilo dos ícones",
+    "style",
+    ["glass", "color"],
+    ["Vidro", "Coloridos"],
+  );
+  toggle("Barra fosca", "bar");
+  toggle("Modo leve", "fast");
   option(
     "Tamanho dos ícones",
     "size",
@@ -480,7 +554,7 @@ function settings() {
   toggle("Mostrar clima", "weather", weather);
   row("Cidade", () => city(settings), pref.city[0]);
   row("Apps pré-carregados da LG", preload, "›");
-  toggle("Lista via Homebrew Channel", "brew", discover);
+  toggle("Lista via Homebrew Channel", "brew", () => discover(true));
   row("Tela inicial da LG", () =>
     launch({ id: "com.webos.app.home", title: "Início LG" }),
   );
@@ -646,7 +720,7 @@ function city(parent) {
 }
 $("weather").onclick = () => city(null);
 const headerButtons = Array.from(document.querySelectorAll("header button"));
-document.addEventListener("mousemove", (e) => {
+document.addEventListener("mouseover", (e) => {
   const b = e.target.closest("button");
   if (
     b &&
@@ -725,7 +799,7 @@ function visible() {
   if (video && pref.motion)
     video.play().catch(() => toast("Não foi possível reproduzir"));
   clock();
-  weather();
+  if (!lastScan || Date.now() - lastScan > 180000) weather();
   discover();
 }
 document.addEventListener("visibilitychange", visible);

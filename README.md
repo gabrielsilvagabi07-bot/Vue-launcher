@@ -6,12 +6,12 @@ Tela inicial em português para TVs LG com webOS. A faixa de vidro mostra os apl
 
 ## Instalação na TV
 
-Baixe [Vue 1.0.0 para webOS](dist/tv.vue.launcher_1.0.0_all.ipk). Ative o Developer Mode na TV e emparelhe-a com o [webOS Dev Manager](https://github.com/webosbrew/dev-manager-desktop). Em Apps, use Install para selecionar o IPK. Abra Vue Launcher. O app é instalado como uma opção na TV. O botão Home e o início automático continuam sob controle da LG.
+Baixe [Vue 1.1.0 para webOS](dist/tv.vue.launcher_1.1.0_all.ipk). Ative o Developer Mode na TV e emparelhe-a com o [webOS Dev Manager](https://github.com/webosbrew/dev-manager-desktop). Em Apps, use Install para selecionar o IPK. Abra Vue Launcher. O app é instalado como uma opção na TV. O botão Home e o início automático continuam sob controle da LG.
 
 Com a CLI webOS e a TV já cadastrada como `minhatv`:
 
 ```sh
-ares-install -d minhatv dist/tv.vue.launcher_1.0.0_all.ipk
+ares-install -d minhatv dist/tv.vue.launcher_1.1.0_all.ipk
 ares-launch -d minhatv tv.vue.launcher
 ```
 
@@ -26,18 +26,23 @@ ares-launch -d minhatv tv.vue.launcher
 
 ## Recursos da LG
 
-O Vue consulta listLaunchPoints ou verifica um catálogo com getAppLoadStatus. Se a lista estiver incompleta, adicione o ID manualmente. Em TV com root, a consulta pelo Homebrew Channel é opcional. As entradas HDMI são atalhos e dependem das portas presentes.
+O Vue combina listLaunchPoints, listApps e consultas individuais pelo catálogo. A lista é armazenada na TV para acelerar a abertura. Use **Aplicativos → Atualizar aplicativos** após instalar ou remover um app.
+
+Se ainda aparecerem só apps do sistema, use **Aplicativos → Conectar à TV** e aceite a solicitação no televisor. Alguns modelos exigem ativar LG Connect Apps nas configurações de conexão da LG. O pareamento SSAP pede leitura dos apps instalados, armazena a chave localmente e pode ser removido em **Esquecer conexão**. A disponibilidade varia por firmware. Se a TV bloquear a leitura, use **Adicionar por ID**.
+
+Em **Configurações**, escolha **Vidro** ou **Coloridos** e ligue ou desligue **Barra fosca** em qualquer estilo. O Vue usa logos locais para marcas conhecidas, a imagem fornecida pelo webOS quando acessível ou um símbolo com nome. O **Modo leve** vem ligado e usa transparência sem desfoque em tempo real. Ajustar o desfoque desliga o modo leve.
+ Em TV com root, a consulta pelo Homebrew Channel é opcional. As entradas HDMI são atalhos e dependem das portas presentes.
 
 **Apps pré-carregados da LG** é experimental e exige root e Homebrew Channel. Consulte a lista da TV, escolha o app e confirme. A alteração usa configd e preloadmanager. Não encerra apps abertos. O Vue mantém a lista original em /media/developer/vue-preload e, enquanto houver desativações, usa /var/lib/webosbrew/init.d/50-vue-preload na inicialização. Restaure todos no painel antes de desinstalar. Evite gerenciar o mesmo ajuste em dois launchers simultaneamente.
 
 ## Desenvolvimento
 
-Execute `npm ci`, depois `npm start` e abra http://localhost:8173. A prévia tem apps de exemplo. Use `npm run package` para produzir um IPK na raiz. A versão no diretório dist é uma cópia para instalação.
+Execute `npm ci`, depois `npm start` e abra http://localhost:8173. A prévia tem apps de exemplo. Use `npm run package` para produzir um IPK com o aplicativo e o serviço local em dist.
 
 Revisão visual em Chromium a 1280 × 720 e 1920 × 1080. Abertura de apps, permissões Luna, formatos de mídia e pré-carregamento precisam de validação no modelo físico. A CLI avisa sobre requiredACG ausente. Este pacote é destinado à instalação local, sem homologação na loja LG.
 
 ## Créditos
 
-- [Hearth](https://github.com/rudra-avatar/Hearth/tree/7f51748bcd7b0a6c91b9bedead7f03f39b17b693), MIT. Catálogo, ponte Luna e pré-carregamento adaptados em src. Método de pré-carregamento baseado no Glasshouse de Rory Gallagher. Licença em app/assets/Hearth.txt.
+- [Hearth](https://github.com/rudra-avatar/Hearth/tree/7f51748bcd7b0a6c91b9bedead7f03f39b17b693), MIT. Catálogo, ponte Luna, consulta SSAP e pré-carregamento adaptados em src e service. Método de pré-carregamento baseado no Glasshouse de Rory Gallagher. Licença em app/assets/Hearth.txt.
 - Outfit, Lucide e [gilbarbara/logos](https://github.com/gilbarbara/logos), licenças em app/assets. Logos Prime Video, Disney+, Apple TV+ e HBO Max via Wikimedia Commons. Marcas de seus respectivos titulares.
 - Ilustração do Monte Fuji gerada para este projeto. Fotos do Unsplash [lago](https://images.unsplash.com/photo-1470770841072-f978cf4d019e), [montanha](https://images.unsplash.com/photo-1464822759023-fed622ff2c3b) e [estrelas](https://images.unsplash.com/photo-1475274047050-1d0c0975c63e).

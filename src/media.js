@@ -63,7 +63,7 @@ export async function background(pref, toast) {
   el.src = src;
   scene.appendChild(el);
   if (pref.motion && pref.wall === 0)
-    for (let i = 0; i < 20; i++) {
+    for (let i = 0; i < 8; i++) {
       const p = document.createElement("i");
       p.style.cssText =
         "left:" +

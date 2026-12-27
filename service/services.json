@@ -1,0 +1,10 @@
+{
+  "id": "tv.vue.launcher.ssap",
+  "description": "Vue SSAP helper",
+  "services": [
+    {
+      "name": "tv.vue.launcher.ssap",
+      "description": "Vue SSAP helper"
+    }
+  ]
+}

@@ -2,7 +2,7 @@
   "id": "tv.vue.launcher",
   "type": "web",
   "main": "index.html",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "vendor": "Vue",
   "title": "Vue Launcher",
   "icon": "icon.png",

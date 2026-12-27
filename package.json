@@ -3,7 +3,7 @@
   "private": true,
   "scripts": {
     "build": "esbuild src/main.js --bundle --target=chrome58 --loader:.sh=text --outfile=app/vue.js",
-    "package": "npm run build && ares-package app",
+    "package": "npm run build && ares-package app service -o dist",
     "start": "npm run build && python3 -m http.server 8173 -d app"
   },
   "devDependencies": {
