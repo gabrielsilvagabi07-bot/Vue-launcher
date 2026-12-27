@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Vue Launcher</title
+  ><link rel="stylesheet" href="style.css" />
+  <body>
+    <div id="scene"></div>
+    <div id="sky"></div>
+    <div id="shade"></div>
+    <header>
+      <strong><img src="assets/vue.svg" />Vue</strong>
+      <nav id="links"></nav>
+      <nav id="tools"></nav>
+    </header>
+    <main>
+      <time></time>
+      <div id="date"></div>
+      <button id="weather" class="glass"></button>
+    </main>
+    <footer>
+      <section>
+        <h2>Meus aplicativos</h2>
+        <button id="edit"></button>
+      </section>
+      <div id="dock" class="glass"><div id="track"></div></div>
+      <div id="pages"></div>
+    </footer>
+    <div id="overlay" hidden>
+      <aside role="dialog" aria-modal="true" class="glass">
+        <section>
+          <h2></h2>
+          <button id="back"></button>
+        </section>
+        <div id="list"></div>
+      </aside>
+    </div>
+    <input id="file" type="file" accept="image/*,video/*" hidden />
+    <div id="toast" class="glass" role="status" hidden></div>
+    <script src="vue.js"></script>
+  </body>
+</html>

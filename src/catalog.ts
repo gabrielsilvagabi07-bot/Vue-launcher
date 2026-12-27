@@ -1,0 +1,45 @@
+export const BASE_CATALOG = [
+	// Global streaming
+	{id: 'youtube.leanback.v4', title: 'YouTube', icon: 'youtube.leanback.v4.png'},
+	{id: 'netflix', title: 'Netflix', color: '#b1060f'},
+	{id: 'amazon', title: 'Prime Video', icon: 'amazon.png'},
+	{id: 'com.disney.disneyplus-prod', title: 'Disney+', color: '#0f2b6b'},
+	{id: 'com.apple.appletv', title: 'Apple TV', icon: 'com.apple.appletv.png'},
+	{id: 'com.apple.tv', title: 'Apple TV', icon: 'com.apple.appletv.png'},
+	{id: 'com.wbd.stream', title: 'Max', color: '#002be7'},
+	{id: 'hbo-go-2', title: 'HBO Max', color: '#5822b4'},
+	{id: 'crunchyroll', title: 'Crunchyroll', color: '#f47521'},
+	{id: 'cdp-30', title: 'Plex', icon: 'cdp-30.png'},
+	{id: 'plex', title: 'Plex', icon: 'cdp-30.png'},
+	{id: 'spotify-beehive', title: 'Spotify', color: '#1db954'},
+	{id: 'tv.twitch.tv.starshot.lg', title: 'Twitch', icon: 'tv.twitch.tv.starshot.lg.png'},
+	// North America
+	{id: 'hulu', title: 'Hulu', color: '#1ce783'},
+	{id: 'youtube.leanback.ytv.v1', title: 'YouTube TV', color: '#cc0000'},
+	{id: 'com.plutotv.app', title: 'Pluto TV', color: '#2b2b2b'},
+	{id: 'com.tubitv.ott.tubi', title: 'Tubi', color: '#7408ff'},
+	{id: 'com.espn.espnplus-prod', title: 'ESPN', color: '#c8102e'},
+	{id: 'vudu', title: 'Fandango at Home', color: '#3399ff'},
+	// UK
+	{id: 'bbc.iplayer.3.0', title: 'BBC iPlayer', icon: 'bbc.iplayer.3.0.png'},
+	{id: 'bbc.sounds.1.0', title: 'BBC Sounds', icon: 'bbc.sounds.1.0.png'},
+	{id: 'com.fvp.itv', title: 'ITVX', icon: 'com.fvp.itv.png'},
+	{id: 'com.fvp.ch4', title: 'Channel 4', icon: 'com.fvp.ch4.png'},
+	{id: 'demand5', title: 'Channel 5', icon: 'demand5.png'},
+	{id: 'com.fvp.uktv', title: 'UKTV Play', icon: 'com.fvp.uktv.png'},
+	{id: 'now.tv', title: 'NOW', icon: 'now.tv.png'},
+	// LG built-ins
+	{id: 'com.webos.app.browser', title: 'Browser', icon: 'com.webos.app.browser.png'},
+	{id: 'com.webos.app.mediadiscovery', title: 'Media Player', icon: 'com.webos.app.mediadiscovery.png'},
+	{id: 'com.webos.app.igallery', title: 'Art Gallery', icon: 'com.webos.app.igallery.png'},
+	{id: 'com.webos.app.homeconnect', title: 'Home Dashboard', icon: 'com.webos.app.homeconnect.png'},
+	{id: 'amazon.alexa.view', title: 'Alexa', icon: 'amazon.alexa.view.png'},
+	{id: 'com.palm.app.settings', title: 'LG Settings', color: '#2f3339'},
+	{id: 'com.webos.app.discovery', title: 'LG Content Store', color: '#a50034'},
+	// webOS Homebrew
+	{id: 'org.webosbrew.hbchannel', title: 'Homebrew', icon: 'org.webosbrew.hbchannel.png'},
+	{id: 'org.webosbrew.inputhook', title: 'Input Hook', icon: 'org.webosbrew.inputhook.png'},
+	{id: 'org.webosbrew.safeupdate', title: 'HB Updater', icon: 'org.webosbrew.safeupdate.png'},
+	{id: 'com.lennylxx.iptv', title: 'IPTV Player', icon: 'com.lennylxx.iptv.png'},
+	{id: 'org.jellyfin.webos', title: 'Jellyfin', color: '#00a4dc'}
+];
